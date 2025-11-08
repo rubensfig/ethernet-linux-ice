@@ -42,6 +42,7 @@ struct ice_vf_fdir {
 #ifdef CONFIG_PCI_IOV
 int ice_vc_add_fdir_fltr(struct ice_vf *vf, u8 *msg);
 int ice_vc_del_fdir_fltr(struct ice_vf *vf, u8 *msg);
+int ice_vc_get_fdir_cntr(struct ice_vf *vf, u8 *msg);
 void ice_vc_fdir_free_prof_all(struct ice_vf *vf);
 void ice_vc_fdir_rem_prof_all(struct ice_vf *vf);
 void ice_vf_fdir_init(struct ice_vf *vf);

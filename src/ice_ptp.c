@@ -5256,7 +5256,7 @@ static void ice_ptp_maybe_trigger_tx_interrupt(struct ice_pf *pf)
 			/* Trigger a software interrupt, to ensure this data
 			 * gets processed.
 			 */
-			dev_dbg(dev, "PTP periodic task detected waiting timestamps. Triggering Tx timestamp interrupt now.\n");
+			// dev_warn(dev, "PTP periodic task detected waiting timestamps. Triggering Tx timestamp interrupt now.\n");
 
 			wr32(hw, PFINT_OICR, PFINT_OICR_TSYN_TX_M);
 			ice_flush(hw);

@@ -7724,6 +7724,9 @@ ice_vc_fill_cfg(struct ice_sched_node *node,
 	list->cfg[idx].tx_share = node->tx_share;
 	list->cfg[idx].tx_priority = node->tx_priority;
 	list->cfg[idx].tx_weight = node->tx_weight;
+    list->cfg[idx].id = node->id;
+    list->cfg[idx].vsi_handle = node->vsi_handle;
+	list->cfg[idx].tx_queue_id = node->tx_queue_id;
 	idx++;
 
 	for (i = 0; i < node->num_children; i++) {
@@ -8154,6 +8157,7 @@ static const struct ice_virtchnl_ops ice_virtchnl_dflt_ops = {
 	.cfg_q_quanta = ice_vc_cfg_q_quanta,
 	.add_fdir_fltr_msg = ice_vc_add_fdir_fltr,
 	.del_fdir_fltr_msg = ice_vc_del_fdir_fltr,
+	.get_fdir_cntr_msg = ice_vc_get_fdir_cntr,
 	.flow_sub_fltr_msg = ice_vc_flow_sub_fltr,
 	.flow_unsub_fltr_msg = ice_vc_flow_unsub_fltr,
 	.get_max_rss_qregion = ice_vc_get_max_rss_qregion,
@@ -8320,6 +8324,7 @@ static const struct ice_virtchnl_ops ice_virtchnl_repr_ops = {
 	.cfg_q_quanta = ice_vc_cfg_q_quanta,
 	.add_fdir_fltr_msg = ice_vc_add_fdir_fltr,
 	.del_fdir_fltr_msg = ice_vc_del_fdir_fltr,
+	.get_fdir_cntr_msg = ice_vc_get_fdir_cntr,
 	.flow_sub_fltr_msg = ice_vc_flow_sub_fltr,
 	.flow_unsub_fltr_msg = ice_vc_flow_unsub_fltr,
 	.get_max_rss_qregion = ice_vc_get_max_rss_qregion,
@@ -8428,6 +8433,8 @@ int ice_vc_process_vf_msg(struct ice_pf *pf, struct ice_rq_event_info *event,
 	int err = 0;
 
 	dev = ice_pf_to_dev(pf);
+
+	dev_dbg(dev, "0 err: %d", err);
 
 	vf = ice_get_vf_by_id(pf, vf_id);
 	if (!vf) {
@@ -8627,6 +8634,9 @@ error_handler:
 		break;
 	case VIRTCHNL_OP_DEL_FDIR_FILTER:
 		err = ops->del_fdir_fltr_msg(vf, msg);
+		break;
+	case VIRTCHNL_OP_GET_FDIR_COUNTER:
+		err = ops->get_fdir_cntr_msg(vf, msg);
 		break;
 	case VIRTCHNL_OP_FLOW_SUBSCRIBE:
 		err = ops->flow_sub_fltr_msg(vf, msg);

@@ -92,6 +92,7 @@ struct ice_virtchnl_ops {
 	int (*cfg_q_quanta)(struct ice_vf *vf, u8 *msg);
 	int (*add_fdir_fltr_msg)(struct ice_vf *vf, u8 *msg);
 	int (*del_fdir_fltr_msg)(struct ice_vf *vf, u8 *msg);
+	int (*get_fdir_cntr_msg)(struct ice_vf *vf, u8 *msg);
 	int (*flow_sub_fltr_msg)(struct ice_vf *vf, u8 *msg);
 	int (*flow_unsub_fltr_msg)(struct ice_vf *vf, u8 *msg);
 	int (*get_max_rss_qregion)(struct ice_vf *vf);

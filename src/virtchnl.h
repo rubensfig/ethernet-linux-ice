@@ -164,6 +164,7 @@ enum virtchnl_ops {
 	VIRTCHNL_OP_DEL_RSS_CFG = 46,
 	VIRTCHNL_OP_ADD_FDIR_FILTER = 47,
 	VIRTCHNL_OP_DEL_FDIR_FILTER = 48,
+	VIRTCHNL_OP_GET_FDIR_COUNTER = 49,
 	VIRTCHNL_OP_GET_MAX_RSS_QREGION = 50,
 	VIRTCHNL_OP_GET_OFFLOAD_VLAN_V2_CAPS = 51,
 	VIRTCHNL_OP_ADD_VLAN_V2 = 52,
@@ -534,6 +535,7 @@ VIRTCHNL_CHECK_STRUCT_LEN(16, virtchnl_vsi_resource);
 #define VIRTCHNL_VF_OFFLOAD_QOS			BIT(29)
 #define VIRTCHNL_VF_CAP_DCF			BIT(30)
 #define VIRTCHNL_VF_CAP_PTP			BIT(31)
+#define VIRTCHNL_VF_OFFLOAD_HQOS		BIT(32)
 
 #define VF_BASE_MODE_OFFLOADS (VIRTCHNL_VF_OFFLOAD_L2 | \
 			       VIRTCHNL_VF_OFFLOAD_VLAN | \
@@ -3584,15 +3586,18 @@ struct virtchnl_hqos_cfg {
 	u64 tx_share;
 	u32 tx_priority;
 	u32 tx_weight;
+	u16 vsi_handle;
+	u16 tx_queue_id;
+	u32 id;
 };
-VIRTCHNL_CHECK_STRUCT_LEN(40, virtchnl_hqos_cfg);
+VIRTCHNL_CHECK_STRUCT_LEN(48, virtchnl_hqos_cfg);
 
 struct virtchnl_hqos_cfg_list {
 	u16 num_elem;
 	u8 pad[6];
 	struct virtchnl_hqos_cfg cfg[1];
 };
-VIRTCHNL_CHECK_STRUCT_LEN(48, virtchnl_hqos_cfg_list);
+VIRTCHNL_CHECK_STRUCT_LEN(56, virtchnl_hqos_cfg_list);
 
 /* Since VF messages are limited by u16 size, precalculate the maximum possible
  * values of nested elements in virtchnl structures that virtual channel can
@@ -3882,6 +3887,8 @@ virtchnl_vc_validate_vf_msg(struct virtchnl_version_info *ver, u32 v_opcode,
 		break;
 	case VIRTCHNL_OP_DEL_FDIR_FILTER:
 		valid_len = sizeof(struct virtchnl_fdir_del);
+		break;
+	case VIRTCHNL_OP_GET_FDIR_COUNTER:
 		break;
 	case VIRTCHNL_OP_FLOW_SUBSCRIBE:
 		valid_len = sizeof(struct virtchnl_flow_sub);

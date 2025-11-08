@@ -2989,6 +2989,7 @@ ice_vc_fdir_parse_action(struct ice_vf *vf,
 	struct ice_vsi *vsi;
 	u32 dest_num = 0;
 	u32 mark_num = 0;
+	u32 count_num = 0;
 	int i;
 
 	if (as->count > VIRTCHNL_MAX_NUM_ACTIONS) {
@@ -3044,6 +3045,13 @@ ice_vc_fdir_parse_action(struct ice_vf *vf,
 			mark_num++;
 			input->fltr_id = action->act_conf.mark_id;
 			input->fdid_prio = ICE_FXD_FLTR_QW1_FDID_PRI_THREE;
+			break;
+		case VIRTCHNL_ACTION_COUNT:
+			count_num++;
+			input->cnt_ena = 1;
+			input->fltr_id = action->act_conf.count.id;
+			input->cnt_index = action->act_conf.count.id;
+			// input->fdid_prio = ICE_FXD_FLTR_QW1_FDID_PRI_THREE;
 			break;
 		default:
 			dev_dbg(dev, "Invalid action type:0x%x for VF %d\n",
@@ -4292,6 +4300,55 @@ err_exit:
 				    (u8 *)stat, len);
 	kfree(stat);
 	return ret;
+}
+
+/**
+ * ice_vc_get_fdir_cntr - get a FDIR filter for VF by the msg buffer
+ * @vf: pointer to the VF info
+ * @msg: pointer to the msg buffer
+ *
+ * Return: 0 on success, and other on error.
+ */
+int ice_vc_get_fdir_cntr(struct ice_vf *vf, u8 *msg) {
+	// struct ice_vf_fdir *fdir = &vf->fdir;
+	struct ice_pf *pf;
+	struct device *dev;
+	struct ice_hw *hw;
+	struct ice_vsi *vf_vsi;
+	// int is_tun = 0;
+	// int len = 0;
+	int ret = 0;
+	uint64_t hits = 0;
+
+	pf = vf->pf;
+	hw = &pf->hw;
+	dev = ice_pf_to_dev(pf);
+
+	vf_vsi = ice_get_vf_vsi(vf);
+
+	dev_dbg(dev, "FDIR COUNTER %d", vf->vf_id);
+	// hits_lo = ICE_READ_REG(hw, GLSTAT_FD_CNT0L(counter->hw_index));
+	// hits_hi = ICE_READ_REG(hw, GLSTAT_FD_CNT0H(counter->hw_index));
+	 // hits_lo = rd32(hw, GLSTAT_FD_CNT0L(0));
+	 // hits_hi = rd32(hw, GLSTAT_FD_CNT0H(0));
+	for (int i = 0; i < 8192; i++) {
+	 hits = ice_read_cntr(pf, i);
+	 if (hits == 0) continue;
+	 dev_dbg(dev, "i %d hits %lld", i, hits);
+	}
+	// wr32(hw, GLSTAT_FD_CNT0L(0), 0);
+	// wr32(hw, GLSTAT_FD_CNT0H(0), 0);
+// 	 dev_dbg(dev, "wololo");
+	 // dev_dbg(dev,"READ COUNTER LO: %lld",hits_lo);
+          
+	return ret;
+
+	/*
+err_exit:
+	ret = ice_vc_send_msg_to_vf(vf, VIRTCHNL_OP_GET_FDIR_COUNTER, v_ret,
+				    (u8 *)stat, len);
+	return ret;
+	*/
 }
 
 /**
